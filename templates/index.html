@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dineabilitysg</title>
+
+    <link rel="stylesheet" href="main.css">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap');
+
+        /* CSS is my own but chat gpt used for help with colours and formatting (padding and margins) */
+        /* Full page layout */
+        #map-container {
+            position: relative;
+            height: 100vh; /* Full viewport height */
+            width: 100%;   /* Full width */
+        }
+
+
+        body, html {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        .faded-line {
+            border-top: 1px solid rgba(200, 200, 200, 0.4); /* Extra faded light gray line */
+            margin-top: 5px; /* Margin only above */
+            margin-bottom: 0; /* No margin below */
+        }
+
+
+
+
+        /* Style for the map button */
+        #map-button a {
+            position: absolute;
+            top: 12vh;
+            right: 5px;
+            z-index: 1000;
+            background-color: rgba(240, 255, 240, 0.9);
+            color: #000000;
+            border: 1px solid #beead1;
+            border-radius: 5px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-family: Arial, sans-serif;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+
+        #map-button:hover a {
+            background-color: #75d8a2;
+            color: white;
+            text-decoration: underline;
+            border-color: #79ca9e;
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.2);
+        }
+
+
+        /* Navbar Styles */
+        .navbar-custom {
+            background-color: rgba(144, 255, 144, 0.2) !important;
+            position: absolute;
+            top: 0;
+            height: 12vh; /* Fixed height for consistency across devices */
+            width: 100%;
+            z-index: 10;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between; /* Corrected to use only one value */
+            flex-wrap: nowrap;
+        }
+
+
+        .navbar-title {
+            font-weight: bold;
+            font-size: 1.3rem;
+            white-space: nowrap;
+            font-family: 'Poppins', sans-serif;
+        }
+
+
+        .navbar-text {
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+
+
+        .navbar-button {
+            margin-left: 0.5rem;
+            font-size: 1rem;
+            height: 38px;
+            padding: 5px 10px;
+            display: flex;
+        }
+
+
+        #map {
+            position: absolute;
+            height: calc(100vh - 12vh); /* Adjusted to 60px navbar height */
+            width: 100vw;
+            top: 12vh; /* Adjusted to match the navbar height */
+        }
+
+
+        /* Align other buttons to the right */
+
+
+        .navbar-buttons {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 5px;
+        }
+
+
+
+
+        #search-bar {
+            display: flex; /* Align items horizontally */
+            align-items: center; /* Align items vertically */
+            gap: 5px; /* Add spacing between the input and button */
+            margin: 0;
+            position: relative;
+            max-width: 400px;
+            font-size: 1.2rem;
+            padding: 8px;
+            border-radius: 10px;
+        }
+
+
+        #search-input {
+            height: 46px; /* Match the height of the button */
+            width: 500px; /* Set the desired width */
+            padding: 5px 10px; /* Adjust padding for better spacing */
+            align-items: center; /* Align items vertically */
+            box-sizing: border-box; /* Include padding in height and width calculations */
+        }
+
+
+        #search-btn {
+            height: 38px; /* Match height with the input field */
+            padding: 5px 10px;
+            font-size: 1rem;
+            box-sizing: border-box; /* Include padding in height and width calculations */
+        }
+
+
+        .navbar-title {
+            display: flex;
+            align-items: center;
+            gap: 10px; /* Adds spacing between the logo and the text */
+            font-weight: bold;
+            font-size: 1.3rem;
+            white-space: nowrap;
+        }
+
+
+        .icon {
+            width: 60px; /* Set desired width */
+            height: 60px; /* Set desired height */
+            display: inline-block; /* Ensures proper layout behavior */
+            object-fit: contain; /* Keeps the aspect ratio */
+            margin: 7px; /* Optional: Adds space around icons */
+            position: relative; /* Allows the element to be moved */  /* Moves the icon 3px upward */
+        }
+
+
+
+
+        #suggestions {
+            position: absolute;
+            top: 100%; /* Positions below the search bar */
+            left: 0;
+            background-color: rgba(189, 224, 189, 0.6);
+            padding: 0;
+            margin: 0;
+            list-style: none;
+            border: 1px solid #ccc;
+            border-top: none;
+            border-bottom: none;
+            width: 100%;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+
+        #suggestions li {
+            padding: 8px;
+            cursor: pointer;
+        }
+
+
+        #suggestions li:hover {
+            background-color: #53e974;
+        }
+
+
+        /* Category Filter */
+        #category-filter {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: Arial, sans-serif;
+        }
+
+
+        #category-filter h4 {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #000000; /* Green color for the header */
+            margin-bottom: 15px;
+        }
+
+
+        #category-filter ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+
+        #category-filter li {
+            margin: 10px 0;
+            font-size: 0.8rem;
+            color: #000000; /* Light green color for text */
+        }
+
+
+        #category-filter input[type="checkbox"] {
+            margin-right: 10px;
+            accent-color: #4CAF50; /* Green accent color for the checkbox */
+        }
+
+
+        #category-filter input[type="checkbox"]:checked {
+            background-color: #4CAF50; /* Change background color when checked */
+        }
+
+
+        #category-filter label {
+            font-size: 1rem;
+            color: #2e8b57; /* Dark green for labels */
+        }
+
+
+        /* Sidebar styling */
+        .sidebar {
+            position: absolute;
+            top: 13vh;
+            left: 0; /* Sidebar starts open */
+            width: 347px;
+            height: calc(98vh - 12vh); /* Full height minus navbar */
+            background-color: rgba(240, 255, 240, 0.9); /* Light green background */
+            padding: 10px;
+            box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.2);
+            z-index: 1000; /* Ensure it overlays the map */
+            font-family: Arial, sans-serif;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column; /* Stack elements vertically */
+            justify-content: space-between; /* Evenly space out elements */
+            gap: 5px; /* Add spacing between elements */
+
+
+            /* Add rounded corners */
+            border-radius: 15px; /* Adjust the radius as needed */
+        }
+
+
+
+
+        /* Header */
+        .sidebar h3 {
+            color: #000000;
+            font-size: 1.2rem;
+            margin: 0; /* Remove default margins */
+            text-align: center;
+        }
+
+
+        /* Label styling */
+        .sidebar label {
+            display: block;
+            font-size: 1rem;
+            color: #4CAF50;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+
+        /* Range input */
+        .sidebar input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            background: #d7e8d7;
+            border-radius: 5px;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+
+        /* Range thumb styling */
+        .sidebar input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #4CAF50;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+
+        .sidebar input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #4CAF50;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+
+        /* Apply button */
+        .apply-btn {
+            margin-top: auto;
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            width: 100%;
+            text-align: center;
+            transition: all 0.3s ease-in-out;
+        }
+
+
+        .apply-btn:hover {
+            background-color: #45a049;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+
+        /* Toggle button */
+        .toggle-btn {
+            position: absolute;
+            top: 50vh;
+            left: 347px; /* Position outside the sidebar when it's open */
+            background-color: #2e8b57;
+            border: none;
+            color: white;
+            padding: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            z-index: 1001;
+            transition: left 0.3s ease-in-out; /* Smooth slide with sidebar */
+        }
+
+
+        .sidebar.closed {
+            left: -347px; /* Slide sidebar out of view */
+        }
+
+
+        .toggle-btn.closed {
+            left: 5px; /* Bring the button to the edge of the screen */
+        }
+
+
+        /* Active state */
+        .sidebar.active {
+            left: 0;
+        }
+
+
+        /* Media query for smaller screen sizes (e.g., tablets and phones) */
+        @media (max-width: 768px) {
+            #map-button a {
+                display: none;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .navbar-title {
+                font-size: 0.7rem; /* Smaller font size on phones */
+                gap: 2px; /* Reduce space between logo and text */
+            }
+
+            .icon {
+            width: 20px; /* Set desired width */
+            height: 20px; /* Set desired height */
+            display: inline-block; /* Ensures proper layout behavior */
+            object-fit: contain; /* Keeps the aspect ratio */
+            margin: 2px; /* Optional: Adds space around icons */
+            position: relative; /* Allows the element to be moved */  /* Moves the icon 3px upward */
+            }
+        }
+
+        .form-check-input {
+            width: 40px;
+            height:40px;
+            margin-right: 10px;
+        }
+
+
+        .info-container {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .info-icon {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 18px;
+            height: 18px;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            background-color: #555;
+            border-radius: 50%;
+            cursor: pointer;
+            line-height: 1;
+            vertical-align: middle;
+        }
+
+        /* Info Window (Hidden by Default) */
+        /* Adjust the Info Window */
+        .info-window {
+            position: absolute;
+            bottom: 120%;
+            left: -30px;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: #fff;
+            padding: 10px 15px;
+            font-size: 12px;
+            border-radius: 5px;
+            white-space: normal;  /* Allow wrapping */
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out, visibility 0.2s;
+            
+            width: 250px; /* Set a wider width */
+            max-width: 90vw; /* Prevent overflow on small screens */
+            z-index: 9999; /* Ensure it appears above other elements */
+            text-align: left;
+        }
+
+
+        /* Show when the class is added */
+        .info-window.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Close Button (X) */
+        .close-icon {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 12px;
+            height: 12px;
+            cursor: pointer;
+        }
+
+        .close-icon::before, .close-icon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: white;
+            top: 50%;
+            left: 0;
+        }
+
+        .close-icon::before {
+            transform: rotate(45deg);
+        }
+
+        .close-icon::after {
+            transform: rotate(-45deg);
+        }
+        /* X from two rotated lines */
+
+        .click-instruction {
+            font-size: 11px;
+            color: #888;
+            margin-top: -5px;
+        }
+
+
+    </style>
+</head>
+
+
+<body>
+
+
+    <div id="sidebar" class="sidebar">
+        <div id="search-bar">
+            <div style="position: relative; width: 300px;">
+                <input id="search-input" type="text" placeholder="Search for a restaurant"
+                       style="width: 100%; padding-left: 35px; height: 40px; border-radius: 5px; border: 1px solid #ccc;">
+                <i class="fa fa-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #555;"></i>
+            </div>            <ul id="suggestions"></ul>
+        </div>
+        <div class="faded-line"></div>
+        <div id="category-filter">
+            <h3 style="color: #000000; font-weight: bold; font-size: 1.1rem; margin-bottom: 15px; margin-top: 0; display: block;">
+                Select Cuisine
+            </h3>
+            </label>
+                        <ul>
+                {% for category in categories %}
+                <li style="font-size: 1.0rem; display: flex; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="category_{{ category.id }}" value="{{ category.name }}" onchange="filterRestaurants()" 
+                           style="width: 20px; height: 20px; cursor: pointer;">
+                    {{ category.name }}
+                </li>
+                {% endfor %}
+            </ul>            
+        </div>
+
+        <div class="faded-line"></div>
+       
+        <div style="display: flex; align-items: baseline; gap: 8px;">
+            <label for="bathroomRating" style="color: #000000; font-size: 1.0rem; margin-bottom: 5px;">
+                Restroom Review Score
+            </label>
+            <span>
+                <img class="icon" src="{{ url_for('static', filename='toilet-paper.png') }}" alt="Bathroom icon">
+            </span>
+            <!-- ? Icon that opens the info window -->
+            <div class="info-container">
+                <span class="info-icon" onclick="toggleInfo(this)">?</span>
+                <div class="info-window" id="infoWindow">
+                    <p>Restroom score considers space, presence of grab bars, door width, and the general practical usability of restrooms for wheelchair users.</p>
+                    <div class="close-icon" onclick="closeInfo(this)"></div>
+                </div>
+            </div>
+        </div>
+            <input type="range" id="bathroomRating" name="bathroomRating" min="1" max="5" step="0.5" value="1" oninput="updateRatingLabels()" 
+                   style="width: 80%;">
+            <div>
+                <span id="bathroomRatingLabel" style="color: #2e8b57;">1/5</span>
+                <span style="font-size: 1.2rem; color: green;">&#9733;</span>
+            </div>
+        
+            <div style="display: flex; align-items: baseline; gap: 8px;">
+                <label for="spaceRating" style="color: #000000; font-size: 1.0rem; margin-bottom: 5px;">
+                    Accessibility Review Score
+                </label>
+                <span>
+                    <img class="icon" src="{{ url_for('static', filename='disabled.png') }}" alt="Wheelchair icon">
+                </span>
+                <!-- ? Icon that opens the info window -->
+                <div class="info-container">
+                    <span class="info-icon" onclick="toggleInfo(this)">?</span>
+                    <div class="info-window" id="infoWindow">
+                        <p>Accessibility score considers considers the condition of nearby sidewalks, the presence of step-free/ entrances, availability of low-top tables, spacious seating layouts and accessible parking or drop-off points.</p>
+                        <div class="close-icon" onclick="closeInfo(this)"></div>
+                    </div>
+                </div>
+            </div>            
+            <input type="range" id="spaceRating" name="spaceRating" min="1" max="5" step="0.5" value="1" oninput="updateRatingLabels()" 
+                   style="width: 80%;">
+            <div>
+                <span id="spaceRatingLabel" style="color: #2e8b57;">1/5</span>
+                <span style="font-size: 1.2rem; color: green;">&#9733;</span>
+            </div>
+        
+            <button class="apply-btn" onclick="filterRestaurants()" 
+                    style="margin-top: 10px; padding: 10px 20px; font-size: 1rem; background-color: #2e8b57; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                Apply Filter
+            </button>
+        
+        </div>
+        
+    </div>
+
+    <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+
+
+
+    <nav class="navbar navbar-custom">
+        <div class="container-fluid d-flex justify-content-between w-100">
+            <div class="navbar-title">
+                <img src="/static/Logo.png" alt="Dineability Logo" class="icon">
+                Dineability
+            </div>
+
+
+            <div class="navbar-buttons">
+                {% if current_user.is_authenticated %}
+                    <span class="me-2 navbar-text">Leave reviews!</span>
+                    <a class="btn btn-outline-danger btn-sm navbar-button" href="{{ url_for('logout') }}">Logout</a>
+                    <a class="btn btn-outline-success btn-sm navbar-button" href="{{ url_for('about') }}">About</a>
+                {% else %}
+                    <a class="btn btn-outline-success btn-sm navbar-button" href="{{ url_for('login') }}">Login</a>
+                    <a class="btn btn-outline-success btn-sm navbar-button" href="{{ url_for('register') }}">Register</a>
+                    <a class="btn btn-outline-success btn-sm navbar-button" href="{{ url_for('about') }}">About</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+
+    <div id="map-container">
+        <div id="map"></div>
+        <div id="map-button">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('submit') }}" class="navbar-title">Click here to submit a new restaurant!</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="navbar-title">Login to submit a new restaurant!</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/@googlemaps/markerclusterer/dist/index.min.js"></script> <!-- This loads MarkerClusterer from a CDN before our script runs, so we can use it without importing it dynamically -->
+   
+    <script>
+        let map;
+        let infoWindow;  // Global InfoWindow
+        let staticBaseUrl = "{{ url_for('static', filename='') }}"; //global route to my static folder with icons 
+        let markerCluster; // global variable so that clusters reset with filter functions
+        const markers = []; //store markers in array globally
+        let restaurants = {{ restaurants | tojson | safe }}; // Ensure JSON is correctly formatted, all restaurant data global.
+
+
+        // Initialize the Google Map
+        async function initMap() {
+            // Import required libraries
+            const { Map } = await google.maps.importLibrary("maps");
+            const { AdvancedMarkerElement, PinElement } = await google.maps.importLibrary("marker"); //await make library load before proceeding.
+           
+            // Global reference for InfoWindow
+            infoWindow = new google.maps.InfoWindow();
+
+            // Initialize Map
+            map = new Map(document.getElementById("map"), {
+                zoom: 12,
+                center: { lat: 1.33, lng: 103.8198 },
+                mapTypeControl: false,
+                mapId: "9b4564b40c43c01"
+            });    
+            
+            //Store markers in the array
+            markers.length = 0;  // Clear any existing markers
+            restaurants.forEach((restaurant) => {
+
+                let space_rating = Number(restaurant.avg_space_rating) || 0; //avg not average! Caused an hour of wasted time!
+                let bathroom_rating = Number(restaurant.avg_bathroom_rating) || 0;
+
+                let colour;
+
+                if (space_rating ===0 && bathroom_rating===0) {
+                    colour = "#D3D3D3"; //if no ratings meaning auto set to 0 make it blue
+                } 
+                else if (space_rating < 3.5 && bathroom_rating < 3.5) {
+                    colour = "#d9534f";                 // If both ratings exist and are below 3.5, set to red
+                } 
+                else if (space_rating < 3.5 || bathroom_rating < 3.5) { //if one below 3 yellow
+                    colour = "#f4c542";
+                } 
+                else {
+                    colour = "#2e8b57"; // both above 3.5 is green
+                }
+
+                const pin = new PinElement({
+                    glyphColor: "white",  // No numbered pin
+                    scale: 0.9, 
+                    background: colour,  // colour based on rating
+                    borderColor: "black", 
+                });
+
+                const marker = new AdvancedMarkerElement({
+                    position: { lat: restaurant.latitude, lng: restaurant.longitude },
+                    map: map,
+                    title: String(restaurant.name || "Unnamed Restaurant"),  // made string so now it shows up, try marker.content.setAttribute('title', String(restaurant.name || "Unnamed Restaurant"));
+                    content: pin.element,
+                    gmpClickable: true,
+                });
+
+                marker.restaurantName= restaurant.name; // Learned: Attach custom property to marker so I can reference it later for filtering or centering.
+                markers.push(marker); // Learned: markers.push(marker) adds the marker to the markers array so it can be managed later (e.g., for clustering or filtering).
+                // MarkerClusterer expects an array of marker objects (not wrapped in another object), so we push the advancent marker elements themselves into an array.
+                
+                
+                // Click to Open/Close InfoWindow
+                marker.addListener("click", () => {
+                    if (infoWindow.anchor === marker) {
+                        infoWindow.close(); // Close if clicking the same marker
+                    } else {
+                        infoWindow.close();
+                        infoWindow.setContent(`
+                        <div style="padding: 3px; max-width: 250px; background-color: #fff; border-radius: 5px; box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);">
+                            <a href="/restaurant/${restaurant.id}" 
+                                style="text-decoration: underline; font-weight: bold; color: #007BFF; cursor: pointer; transition: color 0.3s ease;"
+                                onmouseover="this.style.color='#0056b3'" 
+                                onmouseout="this.style.color='#007BFF'">
+                                ${restaurant.name}
+                            </a>
+                            <p style="font-size: 11px; color: #666; margin-top: 3px;">(Click the name to view reviews)</p>
+                            <span style="margin: 5px 0; font-size: 14px; display: flex; align-items: center; gap: 10px;">
+                                <span>
+                                    <img src="${staticBaseUrl}disabled.png" alt="Wheelchair icon" 
+                                        style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;">
+                                    ${restaurant.avg_space_rating === 0.0 ? 
+                                        `<span style="font-size: 9px; color: grey;">No ratings </span>` : 
+                                        restaurant.avg_space_rating.toFixed(1) + "/5"}
+                                </span>
+                                <span>
+                                    <img src="${staticBaseUrl}toilet-paper.png" alt="Bathroom icon" 
+                                        style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;">
+                                    ${restaurant.avg_bathroom_rating === 0.0 ? 
+                                        `<span style="font-size: 9px; color: grey;">No ratings </span>` : 
+                                        restaurant.avg_bathroom_rating.toFixed(1) + "/5"}
+                                </span>
+                            </span>
+                            <p style="margin: 5px 0; font-size: 12px; color: #444;">Cuisine: ${restaurant.categories.join(', ')}</p>
+                        </div>
+                        `);
+                        infoWindow.open({ map, anchor: marker });
+                    }
+                });
+            });
+
+        const customRenderer = {
+            render({ count, position }) {
+                // Determine the color based on the count
+                const color =
+                    count < 7    ? "#B3E5FC"   // Light blue
+                : count <= 15  ? "#64B5F6"   // Medium blue
+                :               "#42A5F5";   // Darker blue
+
+                // Create the SVG and encode it to base64
+                const svg = window.btoa(`
+                <svg fill="${color}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+                    <circle cx="120" cy="120" opacity=".6" r="70" />
+                    <circle cx="120" cy="120" opacity=".3" r="90" />
+                    <circle cx="120" cy="120" opacity=".2" r="110" />
+                    <circle cx="120" cy="120" opacity=".1" r="130" />
+                </svg>
+                `);
+
+                // Create the data URL for the icon using base64 encoding
+                const icon = {
+                url: 'data:image/svg+xml;base64,' + svg,
+                // Adjust scaledSize to your preference
+                scaledSize: new google.maps.Size(60, 60)
+                };
+
+                return new google.maps.Marker({
+                position,
+                icon,
+                label: {
+                    text: String(count), //total count of cluster displayed
+                    color: 'black'
+                }
+                });
+            }
+            };
+
+        const clusterAlgorithm = new markerClusterer.GridAlgorithm({
+            maxZoom: 14,           // Stop clustering above zoom level 5
+        });
+
+        // Initialize the MarkerClusterer with the custom renderer
+        markerCluster = new markerClusterer.MarkerClusterer({
+            markers, // your array of google.maps.Marker objects
+            map,
+            algorithm: clusterAlgorithm, //max zoom so all clusters break at zoom level, allowing more detailed view for users
+            renderer: customRenderer //clean light blue cluster theme
+        });
+
+            // Since we're using the CDN, MarkerClusterer is accessed through the global markerClusterer object, not google.maps.importLibrary.
+            //markerCluster wants array of marker objects. 
+
+            console.log(map);  // Check if the map is defined
+            console.log(markers);  // Check if markers contain full Marker objects
+            console.log(markerClusterer);  // Check if MarkerClusterer is loaded
+
+            const streetView = map.getStreetView();
+            const toggleButton = document.querySelector('.toggle-btn');
+
+            streetView.addListener('visible_changed', function () {
+                console.log('Street View visibility changed: ', streetView.getVisible()); // Debugging
+
+                if (streetView.getVisible()) {
+                    console.log('Entering Street View, auto-toggling sidebar');
+                    toggleButton.click(); // Simulate click on the toggle button
+                } else {
+                    console.log('Exiting Street View, auto-toggling sidebar');
+                    toggleButton.click(); // Simulate click on the toggle button
+                }
+            });
+
+            initializeFuse(restaurants);
+        }
+        initMap();
+
+        // We attach the restaurant name directly to the marker (marker.restaurantName = restaurant.name)
+        // so that the marker retains its original structure. MarkerClusterer expects an array of marker objects
+        // (each with a position property), not wrapper objects (like { name, marker }). Then we add the marker
+        // to our pre-defined markers array using markers.push(marker). This way, MarkerClusterer receives the correct
+        // marker format while we still have access to the restaurant name.
+        
+        function centerOnRestaurant(name) {
+            const markerObj = markers.find(item => item.restaurantName === name);
+            const restaurant = restaurants.find(item => item.name === name); // ✅ Retrieve restaurant data
+
+            if (markerObj && restaurant) {
+                map.setCenter(markerObj.position); //as marker object is now purely a marker i dont need markerObj.marker as marker is no longer a property.
+                map.setZoom(15);
+
+                // ✅ Ensure InfoWindow closes first
+                infoWindow.close();
+
+                // ✅ Apply EXACT SAME STYLING WITH CHECK **INSIDE** THE HTML
+                infoWindow.setContent(`
+                    <div style="padding: 3px; max-width: 250px; background-color: #fff; border-radius: 5px; box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);">
+                        <a href="/restaurant/${restaurant.id}" 
+                            style="text-decoration: underline; font-weight: bold; color: #007BFF; cursor: pointer; transition: color 0.3s ease;"
+                            onmouseover="this.style.color='#0056b3'" 
+                            onmouseout="this.style.color='#007BFF'">
+                            ${restaurant.name}
+                        </a>
+                        <p style="font-size: 11px; color: #666; margin-top: 3px;">(Click the name to view reviews)</p>
+                        
+                        <span style="margin: 5px 0; font-size: 14px; display: flex; align-items: center; gap: 10px;">
+                            <span>
+                                <img src="${staticBaseUrl}disabled.png" alt="Wheelchair icon" 
+                                    style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;">
+                                ${restaurant.avg_space_rating === 0.0 
+                                    ? `<span style="font-size: 9px; color: grey;">No ratings</span>` 
+                                    : `${restaurant.avg_space_rating.toFixed(1)}/5`}
+                            </span>
+                            <span>
+                                <img src="${staticBaseUrl}toilet-paper.png" alt="Bathroom icon" 
+                                    style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;">
+                                ${restaurant.avg_bathroom_rating === 0.0 
+                                    ? `<span style="font-size: 9px; color: grey;">No ratings</span>` 
+                                    : `${restaurant.avg_bathroom_rating.toFixed(1)}/5`}
+                            </span>
+                        </span>
+
+                        <p style="margin: 5px 0; font-size: 12px; color: #444;">Cuisine: 
+                            ${restaurant.categories.length > 0 
+                                ? restaurant.categories.join(', ') 
+                                : "Unknown"}
+                        </p>
+                    </div>
+                `);
+
+                // ✅ Open InfoWindow on the marker
+                infoWindow.open({ map, anchor: markerObj });//just markerObj not markerObj.marker and markers just contains pure markers not wrapper object
+
+            } else {
+                console.warn("Restaurant not found:", name);
+            }
+        }
+
+        function filterRestaurants() {
+            // ✅ Get user-selected minimum ratings from the filter input fields
+            const minBathroomRating = parseFloat(document.getElementById("bathroomRating").value) || 0; //if value is empty it goes in as 0
+            const minSpaceRating = parseFloat(document.getElementById("spaceRating").value) || 0; // if found to be 0 auto 5 so no ratings still show up for everything
+
+            // ✅ Get selected categories from checkboxes
+            const selectedCategories = Array.from(
+                document.querySelectorAll('#category-filter input[type="checkbox"]:checked')
+            ).map(checkbox => checkbox.value);
+
+            // ✅ Hide all markers first (AdvancedMarkerElement requires setting `map = null`)
+            markers.forEach(markerObj => {
+                markerObj.map = null;
+            });
+
+            // ✅ Filter restaurants based on ratings and selected categories
+            const filteredRestaurants = restaurants.filter(restaurant => {
+                // ✅ Ensure missing or zero ratings default to `5`
+                const spaceRating = restaurant.avg_space_rating > 0 ? restaurant.avg_space_rating : 5;
+                const bathroomRating = restaurant.avg_bathroom_rating > 0 ? restaurant.avg_bathroom_rating : 5;
+                const categories = restaurant.categories || []; // Ensure categories exist
+
+                // ✅ Check if restaurant matches at least one selected category
+                const hasCategory = selectedCategories.length === 0 || 
+                    selectedCategories.some(category => categories.includes(category));
+
+                // ✅ Return `true` only if the restaurant passes all filters
+                return spaceRating >= minSpaceRating && bathroomRating >= minBathroomRating && hasCategory;
+            });
+
+            //  Show only the filtered markers by setting `map = map`
+            const filteredMarkers = []; //array for filtered markers
+            filteredRestaurants.forEach(restaurant => {
+                const markerObj = markers.find(m => m.restaurantName === restaurant.name);
+                if (markerObj) {
+                    markerObj.map = map; // Make marker visible again
+                    filteredMarkers.push(markerObj);
+                }
+            });
+
+            // Clear current clusters and add only the filtered markers
+            markerCluster.clearMarkers();
+            markerCluster.addMarkers(filteredMarkers);
+        }
+
+
+        // Update the displayed bathroom and space rating values on sidebar dynamically
+        function updateRatingLabels() {
+            const bathroomRating = document.getElementById("bathroomRating").value;
+            const spaceRating = document.getElementById("spaceRating").value;
+            document.getElementById("bathroomRatingLabel").textContent = bathroomRating + '/5';
+            document.getElementById("spaceRatingLabel").textContent = spaceRating + '/5';
+        }
+
+        //opens ? infowindows for review scores
+        function toggleInfo(element) {
+            var infoWindow = element.parentElement.querySelector(".info-window");
+            infoWindow.classList.toggle("show");
+        }   
+
+        //closes ? infowindows for review scores
+        function closeInfo(element) {
+            var infoWindow = element.parentElement;
+            infoWindow.classList.remove("show");
+        }
+
+
+        //fuse variable for fuzzy search
+        var fuse;
+        function initializeFuse(restaurants) {
+            fuse = new Fuse(restaurants, {
+                keys: ['name'],
+                threshold: 0.3
+            });
+        }
+
+        document.getElementById('search-input').addEventListener('input', function () {
+            const query = this.value.toLowerCase();
+            const suggestions = document.getElementById('suggestions');
+            suggestions.innerHTML = ''; // Clear previous suggestions
+
+
+            if (query.length > 0) {
+                const results = fuse.search(query);
+
+                results.forEach(result => {
+                    const item = document.createElement('li');
+                    item.textContent = result.item.name;
+                    item.addEventListener('click', function () {
+                        document.getElementById('search-input').value = result.item.name;
+                        suggestions.innerHTML = '';
+                        centerOnRestaurant(result.item.name);
+                    });
+                    suggestions.appendChild(item);
+                });
+            }
+        });
+
+        // Toggle the sidebar visibility
+        function toggleSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            const toggleBtn = document.querySelector(".toggle-btn");
+
+
+            if (sidebar.classList.contains("closed")) {
+                sidebar.classList.remove("closed");
+                toggleBtn.classList.remove("closed");
+            } else {
+                sidebar.classList.add("closed");
+                toggleBtn.classList.add("closed");
+            }
+        }
+
+        
+   
+    </script>
+
+
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ api_key }}&map_ids=9b4564b40c43c01&libraries=marker&loading=async&callback=initMap" 
+    async defer></script> 
+    <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
+
+</body>
+
+
+</html>
